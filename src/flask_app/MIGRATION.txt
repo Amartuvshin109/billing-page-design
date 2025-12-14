@@ -1,0 +1,138 @@
+═══════════════════════════════════════════════════════════════
+  🔄 ASTERISK BILLING v2.0 - MIGRATION ХУРДАН ЗААВАР
+═══════════════════════════════════════════════════════════════
+
+📦 ЮУ НЭМЭГДЭХ ВЭ?
+───────────────────────────────────────────────────────────────
+✅ Google OAuth 2.0 нэвтрэх
+✅ Profile засварлах (avatar upload)
+✅ Багц солих (PREPAID ↔ POSTPAID)
+
+🗄️ DATABASE ӨӨРЧЛӨЛТ:
+───────────────────────────────────────────────────────────────
+users хүснэгтэд 3 шинэ багана нэмэгдэнэ:
+  • oauth_provider   VARCHAR(20)   NULL
+  • oauth_id         VARCHAR(255)  NULL
+  • avatar_url       VARCHAR(500)  NULL
+
+═══════════════════════════════════════════════════════════════
+  🚀 ХУВИЛБАР 1: АВТОМАТ MIGRATION (Санал болгох)
+═══════════════════════════════════════════════════════════════
+
+cd flask_app
+python database_setup.py
+
+▶️  Үргэлжлүүлэх үү? (y/n): y
+
+✅ Амжилттай бол дараах мессеж гарна:
+   "✅ БҮГД АМЖИЛТТАЙ!"
+
+═══════════════════════════════════════════════════════════════
+  🛠️ ХУВИЛБАР 2: ГАРААР MIGRATION (phpMyAdmin)
+═══════════════════════════════════════════════════════════════
+
+1. http://localhost/phpmyadmin нээх
+2. billing_db database сонгох
+3. SQL tab дарах
+4. migrations/add_oauth_fields.sql файл хуулах
+5. "Go" дарах
+
+═══════════════════════════════════════════════════════════════
+  ✅ ШАЛГАХ
+═══════════════════════════════════════════════════════════════
+
+MySQL CLI:
+──────────
+mysql -u root -p1234 billing_db
+DESCRIBE users;
+
+Python:
+───────
+python -c "
+import pymysql
+conn = pymysql.connect(host='localhost', user='root', password='1234', database='billing_db')
+cursor = conn.cursor()
+cursor.execute('DESCRIBE users')
+columns = [col[0] for col in cursor.fetchall()]
+print('✅ OAuth баганууд:', 'oauth_provider' in columns and 'oauth_id' in columns and 'avatar_url' in columns)
+conn.close()
+"
+
+phpMyAdmin:
+───────────
+billing_db → users → Structure
+oauth_provider, oauth_id, avatar_url байгаа эсэхийг шалгах
+
+═══════════════════════════════════════════════════════════════
+  ⚠️ АСУУДАЛ ГАРВАЛ
+═══════════════════════════════════════════════════════════════
+
+"Access denied"
+  → config.py болон database_setup.py дотор DB_PASSWORD засах
+
+"Database doesn't exist"
+  → phpMyAdmin дээр billing_db үүсгэх
+
+"Can't connect to MySQL"
+  → XAMPP/WAMP MySQL Start дарах
+
+"Table 'users' doesn't exist"
+  → python database_setup.py (анхны migration ажиллуулах)
+
+Migration дахин ажиллуулах
+  → Асуудал байхгүй! Safe migration бөгөөд дахин ажиллуулж болно
+
+═══════════════════════════════════════════════════════════════
+  🎯 ДАРААГИЙН АЛХМУУД
+═══════════════════════════════════════════════════════════════
+
+1. .env файл үүсгэх:
+   ─────────────────
+   cp .env.example .env
+   
+   Дараа нь .env засах:
+   SECRET_KEY=your_random_32_char_key
+   GOOGLE_CLIENT_ID=xxx.apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=xxx
+
+2. Google Cloud Console тохируулах:
+   ────────────────────────────────
+   https://console.cloud.google.com
+   → Credentials → OAuth 2.0 Client ID үүсгэх
+   → Redirect URIs:
+      http://localhost:5000/oauth/callback
+      http://127.0.0.1:5000/oauth/callback
+
+3. Dependencies шинэчлэх:
+   ──────────────────────
+   pip install -r requirements.txt
+
+4. Flask эхлүүлэх:
+   ───────────────
+   python app.py
+
+5. Туршаж үзэх:
+   ────────────
+   http://localhost:5000
+   → "Continue with Google 🚀" дарах
+
+═══════════════════════════════════════════════════════════════
+  📚 ДЭЛГЭРЭНГҮЙ ЗААВАР
+═══════════════════════════════════════════════════════════════
+
+MIGRATION_GUIDE.md    - Migration дэлгэрэнгүй заавар
+QUICK_START.md        - Хурдан эхлүүлэх заавар
+CHANGELOG.md          - v2.0 өөрчлөлтүүд
+DATABASE_GUIDE.md     - Database дэлгэрэнгүй
+DOCS_INDEX.md         - Бүх баримт бичгийн жагсаалт
+
+═══════════════════════════════════════════════════════════════
+
+✅ БЭЛЭН! Migration амжилттай бол Flask эхлүүлээд туршаарай!
+
+Нэвтрэх:
+  📞 Утас: 77112233 / 77112233
+  🚀 Google: "Continue with Google" дарах
+  💰 Welcome Bonus: 5,000₮
+
+═══════════════════════════════════════════════════════════════

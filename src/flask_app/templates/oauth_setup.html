@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Setup - Asterisk Billing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .setup-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .setup-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .setup-header h1 {
+            color: white;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .setup-header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+
+        .google-info {
+            background: rgba(66, 133, 244, 0.1);
+            border: 1px solid rgba(66, 133, 244, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .google-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid rgba(66, 133, 244, 0.5);
+        }
+
+        .google-details h3 {
+            color: white;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .google-details p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: rgba(139, 92, 246, 0.6);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .phone-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .phone-option-btn {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .phone-option-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .phone-option-btn.active {
+            background: rgba(139, 92, 246, 0.3);
+            border-color: rgba(139, 92, 246, 0.6);
+            color: white;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 5px;
+        }
+
+        .password-toggle:hover {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .account-type-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .account-type-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .account-type-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .account-type-card.selected {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: rgba(139, 92, 246, 0.6);
+        }
+
+        .account-type-card input[type="radio"] {
+            display: none;
+        }
+
+        .account-type-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .account-type-title {
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .account-type-desc {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 10px;
+            padding: 12px;
+            color: #fca5a5;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .hint-text {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        select option {
+            background: #1f1f1f;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="setup-container">
+        <div class="setup-header">
+            <h1>🎉 Account тохируулах</h1>
+            <p>Таны account-ийг бүрэн эхлүүлэхийн тулд дараах мэдээллийг бөглөнө үү</p>
+        </div>
+
+        <!-- Google User Info -->
+        <div class="google-info">
+            <img src="{{ picture }}" alt="Profile" class="google-avatar">
+            <div class="google-details">
+                <h3>{{ name }}</h3>
+                <p>{{ email }}</p>
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('oauth_complete_setup') }}">
+            <!-- Утасны дугаар -->
+            <div class="form-group">
+                <label>📱 Утасны дугаар</label>
+                <div class="phone-options">
+                    <button type="button" class="phone-option-btn active" onclick="selectPhoneOption('suggest')">
+                        Санал болгох
+                    </button>
+                    <button type="button" class="phone-option-btn" onclick="selectPhoneOption('custom')">
+                        Өөрөө оруулах
+                    </button>
+                </div>
+                <select name="phone_number" id="phone_suggest" style="display: block;">
+                    <option value="">-- Сонгох --</option>
+                    {% for phone in suggested_phones %}
+                    <option value="{{ phone }}">{{ phone }}</option>
+                    {% endfor %}
+                </select>
+                <input 
+                    type="text" 
+                    name="phone_custom" 
+                    id="phone_custom" 
+                    placeholder="88001122" 
+                    maxlength="8"
+                    style="display: none;"
+                >
+                <p class="hint-text">8 оронтой дугаар оруулна уу (жишээ: 88001122)</p>
+            </div>
+
+            <!-- Нууц үг -->
+            <div class="form-group">
+                <label>🔒 Нууц үг</label>
+                <div class="password-wrapper">
+                    <input 
+                        type="password" 
+                        name="password" 
+                        id="password" 
+                        placeholder="Хамгийн багадаа 6 тэмдэгт"
+                        required
+                        minlength="6"
+                    >
+                    <button type="button" class="password-toggle" onclick="togglePassword()">
+                        👁️
+                    </button>
+                </div>
+                <p class="hint-text">Та энэ нууц үгээр дараа нэвтэрч болно</p>
+            </div>
+
+            <!-- Account төрөл -->
+            <div class="form-group">
+                <label>💳 Account төрөл</label>
+                <div class="account-type-grid">
+                    <label class="account-type-card selected" onclick="selectAccountType('PREPAID')">
+                        <input type="radio" name="account_type" value="PREPAID" checked>
+                        <div class="account-type-icon">💰</div>
+                        <div class="account-type-title">PREPAID</div>
+                        <div class="account-type-desc">Урьдчилсан төлбөр</div>
+                    </label>
+
+                    <label class="account-type-card" onclick="selectAccountType('POSTPAID')">
+                        <input type="radio" name="account_type" value="POSTPAID">
+                        <div class="account-type-icon">📅</div>
+                        <div class="account-type-title">POSTPAID</div>
+                        <div class="account-type-desc">Дараа төлбөр</div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Hidden fields -->
+            <input type="hidden" name="google_id" value="{{ google_id }}">
+            <input type="hidden" name="name" value="{{ name }}">
+            <input type="hidden" name="email" value="{{ email }}">
+            <input type="hidden" name="picture" value="{{ picture }}">
+
+            <button type="submit" class="submit-btn">
+                ✅ Account үүсгэх
+            </button>
+        </form>
+    </div>
+
+    <script>
+        function selectPhoneOption(option) {
+            const suggestBtn = document.querySelector('.phone-option-btn:nth-child(1)');
+            const customBtn = document.querySelector('.phone-option-btn:nth-child(2)');
+            const suggestSelect = document.getElementById('phone_suggest');
+            const customInput = document.getElementById('phone_custom');
+
+            if (option === 'suggest') {
+                suggestBtn.classList.add('active');
+                customBtn.classList.remove('active');
+                suggestSelect.style.display = 'block';
+                customInput.style.display = 'none';
+                customInput.removeAttribute('required');
+                suggestSelect.setAttribute('required', '');
+            } else {
+                suggestBtn.classList.remove('active');
+                customBtn.classList.add('active');
+                suggestSelect.style.display = 'none';
+                customInput.style.display = 'block';
+                suggestSelect.removeAttribute('required');
+                customInput.setAttribute('required', '');
+            }
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.querySelector('.password-toggle');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = '👁️';
+            }
+        }
+
+        function selectAccountType(type) {
+            const cards = document.querySelectorAll('.account-type-card');
+            cards.forEach(card => card.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+        }
+
+        // Phone number format validation
+        document.getElementById('phone_custom').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '').substring(0, 8);
+        });
+    </script>
+</body>
+</html>

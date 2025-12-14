@@ -1,0 +1,1839 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Asterisk Billing System{% endblock %}
+
+{% block content %}
+<div class="min-h-screen relative overflow-hidden transition-colors" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&h=1080&fit=crop'); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed;">
+    
+    <!-- Overlay -->
+    <div class="absolute inset-0 bg-white/40 dark:bg-gray-900/80" style="backdrop-filter: blur(0.5px);"></div>
+    
+    <!-- Decorative elements -->
+    <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-red-500/5 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-orange-500/5 rounded-full blur-3xl"></div>
+    
+    <!-- Header -->
+    <header class="relative z-50 border-b border-gray-200 dark:border-gray-800 backdrop-blur-sm bg-white/50 dark:bg-gray-900/50">
+        <div class="max-w-7xl mx-auto px-8 py-6 flex items-center justify-between">
+            <!-- Admin Info -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center shadow-lg">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-gray-900 dark:text-white">Admin Dashboard</h1>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ admin_username }}</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="w-10 h-10 rounded-[16px] bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all flex items-center justify-center">
+                    <i data-lucide="sun" class="w-5 h-5 text-yellow-500 dark:hidden"></i>
+                    <i data-lucide="moon" class="w-5 h-5 text-gray-600 hidden dark:block"></i>
+                </button>
+                
+                <!-- Change Password Button -->
+                <button onclick="openChangePasswordModal()" class="flex items-center gap-2 px-4 py-2 rounded-[16px] bg-orange-500 hover:bg-orange-600 text-white transition-all">
+                    <i data-lucide="key" class="w-4 h-4"></i>
+                    <span class="text-sm">Нууц үг солих</span>
+                </button>
+                
+                <!-- Logout Button -->
+                <a href="{{ url_for('admin_logout') }}" class="flex items-center gap-2 px-4 py-2 rounded-[16px] bg-red-500 hover:bg-red-600 text-white transition-all">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span class="text-sm">Гарах</span>
+                </a>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="relative z-10 max-w-7xl mx-auto px-8 py-8">
+        
+        <!-- Stats Cards Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Total Users -->
+            <div class="p-6 rounded-[24px] bg-gradient-to-br from-white/80 to-white/40 dark:from-white/10 dark:to-white/[0.02] backdrop-blur-xl border border-gray-200 dark:border-white/10 shadow-2xl">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-12 h-12 rounded-[16px] bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center border border-blue-500/30">
+                        <i data-lucide="users" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                </div>
+                <h3 class="text-sm text-gray-600 dark:text-gray-400 mb-2">Нийт хэрэглэгч</h3>
+                <p class="text-3xl text-gray-900 dark:text-white mb-1">{{ total_users }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                    <span class="text-emerald-500">{{ prepaid_users }} PREPAID</span> • 
+                    <span class="text-green-500">{{ postpaid_users }} POSTPAID</span>
+                </p>
+            </div>
+            
+            <!-- Recent Calls -->
+            <div class="p-6 rounded-[24px] bg-gradient-to-br from-white/80 to-white/40 dark:from-white/10 dark:to-white/[0.02] backdrop-blur-xl border border-gray-200 dark:border-white/10 shadow-2xl">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-12 h-12 rounded-[16px] bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center border border-green-500/30">
+                        <i data-lucide="phone" class="w-6 h-6 text-green-600 dark:text-green-400"></i>
+                    </div>
+                </div>
+                <h3 class="text-sm text-gray-600 dark:text-gray-400 mb-2">Дуудлага (7 хоног)</h3>
+                <p class="text-3xl text-gray-900 dark:text-white mb-1">{{ "{:,}".format(recent_calls) }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Нийт дуудлагын тоо</p>
+            </div>
+            
+            <!-- Recent SMS -->
+            <div class="p-6 rounded-[24px] bg-gradient-to-br from-white/80 to-white/40 dark:from-white/10 dark:to-white/[0.02] backdrop-blur-xl border border-gray-200 dark:border-white/10 shadow-2xl">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-12 h-12 rounded-[16px] bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center border border-purple-500/30">
+                        <i data-lucide="message-square" class="w-6 h-6 text-purple-600 dark:text-purple-400"></i>
+                    </div>
+                </div>
+                <h3 class="text-sm text-gray-600 dark:text-gray-400 mb-2">SMS (7 хоног)</h3>
+                <p class="text-3xl text-gray-900 dark:text-white mb-1">{{ "{:,}".format(recent_sms) }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Нийт SMS-ийн тоо</p>
+            </div>
+            
+            <!-- Revenue -->
+            <div class="p-6 rounded-[24px] bg-gradient-to-br from-white/80 to-white/40 dark:from-white/10 dark:to-white/[0.02] backdrop-blur-xl border border-gray-200 dark:border-white/10 shadow-2xl">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-12 h-12 rounded-[16px] bg-gradient-to-br from-orange-500/20 to-red-500/20 flex items-center justify-center border border-orange-500/30">
+                        <i data-lucide="trending-up" class="w-6 h-6 text-orange-600 dark:text-orange-400"></i>
+                    </div>
+                </div>
+                <h3 class="text-sm text-gray-600 dark:text-gray-400 mb-2">Орлого (30 хоног)</h3>
+                <p class="text-3xl text-gray-900 dark:text-white mb-1">{{ "{:,}".format(total_revenue) }}₮</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Дуудлага + SMS</p>
+            </div>
+        </div>
+        
+        <!-- Users Table -->
+        <div class="p-6 rounded-[24px] bg-gradient-to-br from-white/80 to-white/40 dark:from-white/10 dark:to-white/[0.02] backdrop-blur-xl border border-gray-200 dark:border-white/10 shadow-2xl">
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-xl text-gray-900 dark:text-white mb-1">Хэрэглэгчдийн жагсаалт</h2>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Нийт <span id="total-count">{{ total_users }}</span> хэрэглэгч / Харагдаж байгаа: <span id="filtered-count">{{ users|length }}</span></p>
+                    </div>
+                </div>
+                
+                <!-- Search & Filters -->
+                <div class="flex flex-col md:flex-row gap-3">
+                    <!-- Search -->
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                        <input 
+                            type="text" 
+                            id="user-search"
+                            placeholder="Утас, нэр, email хайх..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-[12px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                            oninput="filterUsers()"
+                        >
+                    </div>
+                    
+                    <!-- Type Filter -->
+                    <select 
+                        id="type-filter"
+                        class="px-4 py-2.5 rounded-[12px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                        onchange="filterUsers()"
+                    >
+                        <option value="all">Бүх төрөл</option>
+                        <option value="PREPAID">PREPAID</option>
+                        <option value="POSTPAID">POSTPAID</option>
+                    </select>
+                    
+                    <!-- Sort -->
+                    <select 
+                        id="sort-by"
+                        class="px-4 py-2.5 rounded-[12px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                        onchange="sortUsers()"
+                    >
+                        <option value="date-desc">Шинээс хуучин</option>
+                        <option value="date-asc">Хуучнаас шинэ</option>
+                        <option value="balance-desc">Үлдэгдэл (их → бага)</option>
+                        <option value="balance-asc">Үлдэгдэл (бага → их)</option>
+                        <option value="name-asc">Нэр (А-Я)</option>
+                        <option value="name-desc">Нэр (Я-А)</option>
+                    </select>
+                    
+                    <!-- Clear Filters -->
+                    <button 
+                        onclick="clearFilters()"
+                        class="px-4 py-2.5 rounded-[12px] bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm transition-all flex items-center gap-2"
+                    >
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        <span>Цэвэрлэх</span>
+                    </button>
+                    
+                    <!-- Export CSV -->
+                    <button 
+                        onclick="exportToCSV()"
+                        class="px-4 py-2.5 rounded-[12px] bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white text-sm transition-all flex items-center gap-2 shadow-lg shadow-green-500/30"
+                    >
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>CSV татах</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full" id="users-table">
+                    <thead>
+                        <tr class="border-b border-gray-200 dark:border-gray-700">
+                            <th class="text-left py-3 px-4 text-sm text-gray-600 dark:text-gray-400">ID</th>
+                            <th class="text-left py-3 px-4 text-sm text-gray-600 dark:text-gray-400">Нэр</th>
+                            <th class="text-left py-3 px-4 text-sm text-gray-600 dark:text-gray-400">Утас</th>
+                            <th class="text-left py-3 px-4 text-sm text-gray-600 dark:text-gray-400">Email</th>
+                            <th class="text-left py-3 px-4 text-sm text-gray-600 dark:text-gray-400">Төрөл</th>
+                            <th class="text-left py-3 px-4 text-sm text-gray-600 dark:text-gray-400">Үлдэгдэл</th>
+                            <th class="text-left py-3 px-4 text-sm text-gray-600 dark:text-gray-400">Огноо</th>
+                            <th class="text-left py-3 px-4 text-sm text-gray-600 dark:text-gray-400">Дэлгэрэнгүүл</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody">
+                        {% for user in users %}
+                        <tr class="user-row border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                            data-user-id="{{ user.id }}"
+                            data-user-name="{{ user.name or 'N/A' }}"
+                            data-user-phone="{{ user.phone }}"
+                            data-user-email="{{ user.email or 'N/A' }}"
+                            data-user-type="{{ user.type }}"
+                            data-user-balance="{{ user.balance }}"
+                            data-user-date="{{ user.created_at }}">
+                            <td class="py-3 px-4 text-sm text-gray-900 dark:text-white">{{ user.id }}</td>
+                            <td class="py-3 px-4 text-sm text-gray-900 dark:text-white">
+                                <div class="flex items-center gap-2">
+                                    {% if user.oauth_provider %}
+                                    <i data-lucide="shield-check" class="w-4 h-4 text-blue-500"></i>
+                                    {% endif %}
+                                    {{ user.name or 'N/A' }}
+                                </div>
+                            </td>
+                            <td class="py-3 px-4 text-sm text-gray-900 dark:text-white">{{ user.phone }}</td>
+                            <td class="py-3 px-4 text-sm text-gray-900 dark:text-white">{{ user.email or 'N/A' }}</td>
+                            <td class="py-3 px-4">
+                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-[12px] text-xs border 
+                                    {% if user.type == 'PREPAID' %}bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30
+                                    {% else %}bg-green-500/20 text-green-600 dark:text-green-400 border-green-500/30{% endif %}">
+                                    {{ user.type }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4 text-sm text-gray-900 dark:text-white">{{ "{:,}".format(user.balance) }}₮</td>
+                            <td class="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">{{ user.created_at }}</td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center gap-2">
+                                    <button 
+                                        onclick="viewUserDetails('{{ user.phone }}')"
+                                        class="flex items-center gap-2 px-3 py-1.5 rounded-[12px] bg-blue-500/20 hover:bg-blue-500/30 text-blue-600 dark:text-blue-400 border border-blue-500/30 transition-all text-sm"
+                                    >
+                                        <i data-lucide="eye" class="w-4 h-4"></i>
+                                        <span>Харах</span>
+                                    </button>
+                                    <button 
+                                        onclick="deleteUser('{{ user.phone }}', '{{ user.name or user.phone }}')"
+                                        class="flex items-center gap-2 px-3 py-1.5 rounded-[12px] bg-red-500/20 hover:bg-red-500/30 text-red-600 dark:text-red-400 border border-red-500/30 transition-all text-sm"
+                                    >
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        <span>Устгах</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <!-- No Results Message -->
+                <div id="no-results" class="hidden text-center py-12">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 mb-4">
+                        <i data-lucide="search-x" class="w-8 h-8 text-gray-400"></i>
+                    </div>
+                    <h3 class="text-lg text-gray-900 dark:text-white mb-2">Илэрц олдсонгүй</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Хайлтын үр дүн олдсонгүй. Өөр түлхүүр үгээр хайж үзнэ үү.</p>
+                </div>
+            </div>
+        </div>
+        
+    </main>
+</div>
+
+<!-- User Details Modal -->
+<div id="user-details-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden items-center justify-center overflow-y-auto p-4">
+    <div class="bg-white dark:bg-gray-900 rounded-[24px] p-8 max-w-5xl w-full my-8 shadow-2xl border border-gray-200 dark:border-gray-700">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-[16px] bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center border border-blue-500/30">
+                    <i data-lucide="user" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl text-gray-900 dark:text-white">Хэрэглэгчийн мэдээлэл</h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400" id="user-modal-phone"></p>
+                </div>
+            </div>
+            <button onclick="closeUserDetailsModal()" class="w-8 h-8 rounded-[12px] hover:bg-gray-100 dark:hover:bg-gray-800 transition-all flex items-center justify-center">
+                <i data-lucide="x" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+            </button>
+        </div>
+        
+        <!-- Loading State -->
+        <div id="user-details-loading" class="text-center py-12">
+            <div class="inline-block w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-gray-600 dark:text-gray-400 mt-4">Мэдээлэл ачаалж байна...</p>
+        </div>
+        
+        <!-- User Details Content -->
+        <div id="user-details-content" class="hidden">
+            <!-- Basic Info -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- Left Column -->
+                <div class="space-y-4">
+                    <div class="p-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="user" class="w-4 h-4 text-gray-600 dark:text-gray-400"></i>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Нэр</span>
+                        </div>
+                        <p class="text-gray-900 dark:text-white" id="detail-name">-</p>
+                    </div>
+                    
+                    <div class="p-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="phone" class="w-4 h-4 text-gray-600 dark:text-gray-400"></i>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Утасны дугаар</span>
+                        </div>
+                        <p class="text-gray-900 dark:text-white" id="detail-phone">-</p>
+                    </div>
+                    
+                    <div class="p-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="mail" class="w-4 h-4 text-gray-600 dark:text-gray-400"></i>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Email</span>
+                        </div>
+                        <p class="text-gray-900 dark:text-white" id="detail-email">-</p>
+                    </div>
+                    
+                    <div class="p-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="credit-card" class="w-4 h-4 text-gray-600 dark:text-gray-400"></i>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Account ID</span>
+                        </div>
+                        <p class="text-gray-900 dark:text-white" id="detail-account-id">-</p>
+                    </div>
+                </div>
+                
+                <!-- Right Column -->
+                <div class="space-y-4">
+                    <div class="p-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="tag" class="w-4 h-4 text-gray-600 dark:text-gray-400"></i>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Данс төрөл</span>
+                        </div>
+                        <span id="detail-type" class="inline-flex items-center gap-1 px-3 py-1 rounded-[12px] text-sm border bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+                            PREPAID
+                        </span>
+                    </div>
+                    
+                    <div class="p-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="wallet" class="w-4 h-4 text-gray-600 dark:text-gray-400"></i>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Үлдэгдэл</span>
+                        </div>
+                        <p class="text-2xl text-gray-900 dark:text-white" id="detail-balance">0₮</p>
+                    </div>
+                    
+                    <div class="p-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-gray-600 dark:text-gray-400"></i>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Credit Limit</span>
+                        </div>
+                        <p class="text-gray-900 dark:text-white" id="detail-credit">-</p>
+                    </div>
+                    
+                    <div class="p-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="calendar" class="w-4 h-4 text-gray-600 dark:text-gray-400"></i>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Бүртгүүлсэн огноо</span>
+                        </div>
+                        <p class="text-gray-900 dark:text-white" id="detail-created">-</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pricing Info -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="p-4 rounded-[16px] bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/30">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="phone-call" class="w-4 h-4 text-green-600 dark:text-green-400"></i>
+                        <span class="text-sm text-green-600 dark:text-green-400">Дуудлагын үнэ</span>
+                    </div>
+                    <p class="text-xl text-gray-900 dark:text-white" id="detail-voice-price">60₮/мин</p>
+                </div>
+                
+                <div class="p-4 rounded-[16px] bg-gradient-to-br from-purple-500/10 to-pink-500/10 border border-purple-500/30">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="message-square" class="w-4 h-4 text-purple-600 dark:text-purple-400"></i>
+                        <span class="text-sm text-purple-600 dark:text-purple-400">SMS үнэ</span>
+                    </div>
+                    <p class="text-xl text-gray-900 dark:text-white" id="detail-sms-price">20₮/SMS</p>
+                </div>
+            </div>
+            
+            <!-- Usage Statistics (Last 30 Days) -->
+            <div class="mb-6">
+                <h3 class="text-lg text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 text-blue-500"></i>
+                    Хэрэглээний статистик (сүүлийн 30 хоног)
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="phone-outgoing" class="w-4 h-4 text-green-600 dark:text-green-400"></i>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Дуудлага</span>
+                        </div>
+                        <p class="text-2xl text-gray-900 dark:text-white" id="detail-calls-count">0</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1" id="detail-calls-cost">0₮</p>
+                    </div>
+                    
+                    <div class="p-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-purple-600 dark:text-purple-400"></i>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">SMS</span>
+                        </div>
+                        <p class="text-2xl text-gray-900 dark:text-white" id="detail-sms-count">0</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1" id="detail-sms-cost">0₮</p>
+                    </div>
+                    
+                    <div class="p-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="coins" class="w-4 h-4 text-orange-600 dark:text-orange-400"></i>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Цэнэглэлт</span>
+                        </div>
+                        <p class="text-2xl text-gray-900 dark:text-white" id="detail-topups-count">0</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1" id="detail-topups-sum">0₮</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activity Tabs -->
+            <div class="mb-6">
+                <div class="flex gap-2 mb-4 border-b border-gray-200 dark:border-gray-700">
+                    <button 
+                        onclick="switchTab('calls')" 
+                        id="tab-calls"
+                        class="px-4 py-2 text-sm border-b-2 border-blue-500 text-blue-600 dark:text-blue-400 transition-all"
+                    >
+                        Дуудлага
+                    </button>
+                    <button 
+                        onclick="switchTab('sms')" 
+                        id="tab-sms"
+                        class="px-4 py-2 text-sm border-b-2 border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all"
+                    >
+                        SMS
+                    </button>
+                    <button 
+                        onclick="switchTab('topups')" 
+                        id="tab-topups"
+                        class="px-4 py-2 text-sm border-b-2 border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all"
+                    >
+                        Цэнэглэлт
+                    </button>
+                </div>
+                
+                <!-- Calls Tab -->
+                <div id="content-calls" class="max-h-[400px] overflow-y-auto">
+                    <table class="w-full text-sm">
+                        <thead class="sticky top-0 bg-gray-100 dark:bg-gray-800">
+                            <tr>
+                                <th class="text-left py-2 px-3 text-gray-600 dark:text-gray-400">Огноо</th>
+                                <th class="text-left py-2 px-3 text-gray-600 dark:text-gray-400">Дугаар</th>
+                                <th class="text-left py-2 px-3 text-gray-600 dark:text-gray-400">Хугацаа</th>
+                                <th class="text-left py-2 px-3 text-gray-600 dark:text-gray-400">Төлбөр</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calls-tbody" class="text-gray-900 dark:text-white">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- SMS Tab -->
+                <div id="content-sms" class="hidden max-h-[400px] overflow-y-auto">
+                    <table class="w-full text-sm">
+                        <thead class="sticky top-0 bg-gray-100 dark:bg-gray-800">
+                            <tr>
+                                <th class="text-left py-2 px-3 text-gray-600 dark:text-gray-400">Огноо</th>
+                                <th class="text-left py-2 px-3 text-gray-600 dark:text-gray-400">Дугаар</th>
+                                <th class="text-left py-2 px-3 text-gray-600 dark:text-gray-400">Төлбөр</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sms-tbody" class="text-gray-900 dark:text-white">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Topups Tab -->
+                <div id="content-topups" class="hidden max-h-[400px] overflow-y-auto">
+                    <table class="w-full text-sm">
+                        <thead class="sticky top-0 bg-gray-100 dark:bg-gray-800">
+                            <tr>
+                                <th class="text-left py-2 px-3 text-gray-600 dark:text-gray-400">Огноо</th>
+                                <th class="text-left py-2 px-3 text-gray-600 dark:text-gray-400">Дүн</th>
+                                <th class="text-left py-2 px-3 text-gray-600 dark:text-gray-400">Эх үүсвэр</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topups-tbody" class="text-gray-900 dark:text-white">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex gap-3">
+                <button 
+                    onclick="openEditUserModal()"
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-blue-500 hover:bg-blue-600 text-white transition-all flex items-center justify-center gap-2"
+                >
+                    <i data-lucide="edit" class="w-4 h-4"></i>
+                    <span>Засах</span>
+                </button>
+                <button 
+                    onclick="openTopupModal()"
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white transition-all flex items-center justify-center gap-2"
+                >
+                    <i data-lucide="coins" class="w-4 h-4"></i>
+                    <span>Цэнэглэлт олгох</span>
+                </button>
+                <button 
+                    onclick="openDeductModal()"
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white transition-all flex items-center justify-center gap-2"
+                >
+                    <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                    <span>Үлдэгдэл хасах</span>
+                </button>
+                <button 
+                    onclick="closeUserDetailsModal()" 
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white transition-all"
+                >
+                    Хаах
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div id="edit-user-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[110] hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-900 rounded-[24px] p-8 max-w-2xl w-full mx-4 shadow-2xl border border-gray-200 dark:border-gray-700">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-[16px] bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center border border-blue-500/30">
+                    <i data-lucide="edit" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl text-gray-900 dark:text-white">Хэрэглэгч засах</h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400" id="edit-modal-phone"></p>
+                </div>
+            </div>
+            <button onclick="closeEditUserModal()" class="w-8 h-8 rounded-[12px] hover:bg-gray-100 dark:hover:bg-gray-800 transition-all flex items-center justify-center">
+                <i data-lucide="x" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+            </button>
+        </div>
+        
+        <!-- Form -->
+        <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Name -->
+                <div>
+                    <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                        <i data-lucide="user" class="w-4 h-4 inline-block mr-1"></i>
+                        Нэр
+                    </label>
+                    <input 
+                        type="text" 
+                        id="edit-name"
+                        placeholder="Хэрэглэгчийн нэр"
+                        class="w-full px-4 py-3 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                    >
+                </div>
+                
+                <!-- Email -->
+                <div>
+                    <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                        <i data-lucide="mail" class="w-4 h-4 inline-block mr-1"></i>
+                        Email
+                    </label>
+                    <input 
+                        type="email" 
+                        id="edit-email"
+                        placeholder="email@example.com"
+                        class="w-full px-4 py-3 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                    >
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Account Type -->
+                <div>
+                    <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                        <i data-lucide="tag" class="w-4 h-4 inline-block mr-1"></i>
+                        Данс төрөл
+                    </label>
+                    <select 
+                        id="edit-type"
+                        class="w-full px-4 py-3 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                    >
+                        <option value="PREPAID">PREPAID</option>
+                        <option value="POSTPAID">POSTPAID</option>
+                    </select>
+                </div>
+                
+                <!-- Credit Limit -->
+                <div>
+                    <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                        <i data-lucide="trending-up" class="w-4 h-4 inline-block mr-1"></i>
+                        Credit Limit (₮)
+                    </label>
+                    <input 
+                        type="number" 
+                        id="edit-credit-limit"
+                        placeholder="50000"
+                        class="w-full px-4 py-3 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                    >
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Voice Price -->
+                <div>
+                    <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                        <i data-lucide="phone-call" class="w-4 h-4 inline-block mr-1"></i>
+                        Дуудлагын үнэ (₮/мин)
+                    </label>
+                    <input 
+                        type="number" 
+                        id="edit-voice-price"
+                        placeholder="60"
+                        class="w-full px-4 py-3 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                    >
+                </div>
+                
+                <!-- SMS Price -->
+                <div>
+                    <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                        <i data-lucide="message-square" class="w-4 h-4 inline-block mr-1"></i>
+                        SMS үнэ (₮)
+                    </label>
+                    <input 
+                        type="number" 
+                        id="edit-sms-price"
+                        placeholder="20"
+                        class="w-full px-4 py-3 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                    >
+                </div>
+            </div>
+            
+            <!-- Buttons -->
+            <div class="flex gap-3 pt-4">
+                <button 
+                    onclick="closeEditUserModal()" 
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white transition-all"
+                >
+                    Болих
+                </button>
+                <button 
+                    onclick="saveUserChanges()" 
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-blue-500 hover:bg-blue-600 text-white shadow-lg shadow-blue-500/30 transition-all"
+                >
+                    Хадгалах
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Topup Modal -->
+<div id="admin-topup-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[110] hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-900 rounded-[24px] p-8 max-w-md w-full mx-4 shadow-2xl border border-gray-200 dark:border-gray-700">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-[16px] bg-gradient-to-br from-orange-500/20 to-red-500/20 flex items-center justify-center border border-orange-500/30">
+                    <i data-lucide="coins" class="w-6 h-6 text-orange-600 dark:text-orange-400"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl text-gray-900 dark:text-white">Цэнэглэлт олгох</h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400" id="topup-modal-phone"></p>
+                </div>
+            </div>
+            <button onclick="closeTopupModal()" class="w-8 h-8 rounded-[12px] hover:bg-gray-100 dark:hover:bg-gray-800 transition-all flex items-center justify-center">
+                <i data-lucide="x" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+            </button>
+        </div>
+        
+        <!-- Current Balance -->
+        <div class="mb-6 p-4 rounded-[16px] bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/30">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-700 dark:text-gray-300">Одоогийн үлдэгдэл:</span>
+                <span class="text-xl text-gray-900 dark:text-white" id="topup-current-balance">0₮</span>
+            </div>
+        </div>
+        
+        <!-- Form -->
+        <div class="space-y-4">
+            <!-- Amount -->
+            <div>
+                <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                    <i data-lucide="wallet" class="w-4 h-4 inline-block mr-1"></i>
+                    Цэнэглэх дүн (₮)
+                </label>
+                <input 
+                    type="number" 
+                    id="topup-amount"
+                    placeholder="10000"
+                    min="100"
+                    step="100"
+                    class="w-full px-4 py-3 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50 transition-all"
+                >
+            </div>
+            
+            <!-- Quick Amount Buttons -->
+            <div class="grid grid-cols-4 gap-2">
+                <button onclick="setTopupAmount(5000)" class="py-2 px-3 rounded-[12px] bg-gray-100 dark:bg-gray-800 hover:bg-orange-500/20 border border-gray-200 dark:border-gray-700 hover:border-orange-500/30 text-sm text-gray-900 dark:text-white transition-all">
+                    5K
+                </button>
+                <button onclick="setTopupAmount(10000)" class="py-2 px-3 rounded-[12px] bg-gray-100 dark:bg-gray-800 hover:bg-orange-500/20 border border-gray-200 dark:border-gray-700 hover:border-orange-500/30 text-sm text-gray-900 dark:text-white transition-all">
+                    10K
+                </button>
+                <button onclick="setTopupAmount(20000)" class="py-2 px-3 rounded-[12px] bg-gray-100 dark:bg-gray-800 hover:bg-orange-500/20 border border-gray-200 dark:border-gray-700 hover:border-orange-500/30 text-sm text-gray-900 dark:text-white transition-all">
+                    20K
+                </button>
+                <button onclick="setTopupAmount(50000)" class="py-2 px-3 rounded-[12px] bg-gray-100 dark:bg-gray-800 hover:bg-orange-500/20 border border-gray-200 dark:border-gray-700 hover:border-orange-500/30 text-sm text-gray-900 dark:text-white transition-all">
+                    50K
+                </button>
+            </div>
+            
+            <!-- Note -->
+            <div>
+                <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                    <i data-lucide="file-text" class="w-4 h-4 inline-block mr-1"></i>
+                    Тэмдэглэл (заавал биш)
+                </label>
+                <textarea 
+                    id="topup-note"
+                    placeholder="Админ цэнэглэлт..."
+                    rows="2"
+                    class="w-full px-4 py-3 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50 transition-all resize-none"
+                ></textarea>
+            </div>
+            
+            <!-- Buttons -->
+            <div class="flex gap-3 pt-4">
+                <button 
+                    onclick="closeTopupModal()" 
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white transition-all"
+                >
+                    Болих
+                </button>
+                <button 
+                    onclick="submitAdminTopup()" 
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white shadow-lg shadow-orange-500/30 transition-all"
+                >
+                    Цэнэглэх
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Deduct Modal -->
+<div id="admin-deduct-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[110] hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-900 rounded-[24px] p-8 max-w-md w-full mx-4 shadow-2xl border border-gray-200 dark:border-gray-700">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-[16px] bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center border border-purple-500/30">
+                    <i data-lucide="minus-circle" class="w-6 h-6 text-purple-600 dark:text-purple-400"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl text-gray-900 dark:text-white">Үлдэгдэл хасах</h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400" id="deduct-modal-phone"></p>
+                </div>
+            </div>
+            <button onclick="closeDeductModal()" class="w-8 h-8 rounded-[12px] hover:bg-gray-100 dark:hover:bg-gray-800 transition-all flex items-center justify-center">
+                <i data-lucide="x" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+            </button>
+        </div>
+        
+        <!-- Current Balance -->
+        <div class="mb-6 p-4 rounded-[16px] bg-gradient-to-br from-red-500/10 to-orange-500/10 border border-red-500/30">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-700 dark:text-gray-300">Одоогийн үлдэгдэл:</span>
+                <span class="text-xl text-gray-900 dark:text-white" id="deduct-current-balance">0₮</span>
+            </div>
+        </div>
+        
+        <!-- Warning -->
+        <div class="mb-6 p-4 rounded-[16px] bg-yellow-500/10 border border-yellow-500/30 flex items-start gap-3">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5"></i>
+            <div>
+                <p class="text-sm text-yellow-700 dark:text-yellow-300">Анхааруулга!</p>
+                <p class="text-xs text-yellow-600 dark:text-yellow-400 mt-1">Хэрэглэгчийн үлдэгдлээс дүн хасагдана. Үйлдэл буцаах боломжгүй.</p>
+            </div>
+        </div>
+        
+        <!-- Form -->
+        <div class="space-y-4">
+            <!-- Amount -->
+            <div>
+                <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                    <i data-lucide="minus" class="w-4 h-4 inline-block mr-1"></i>
+                    Хасах дүн (₮)
+                </label>
+                <input 
+                    type="number" 
+                    id="deduct-amount"
+                    placeholder="5000"
+                    min="100"
+                    step="100"
+                    class="w-full px-4 py-3 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all"
+                >
+            </div>
+            
+            <!-- Quick Amount Buttons -->
+            <div class="grid grid-cols-4 gap-2">
+                <button onclick="setDeductAmount(1000)" class="py-2 px-3 rounded-[12px] bg-gray-100 dark:bg-gray-800 hover:bg-purple-500/20 border border-gray-200 dark:border-gray-700 hover:border-purple-500/30 text-sm text-gray-900 dark:text-white transition-all">
+                    1K
+                </button>
+                <button onclick="setDeductAmount(5000)" class="py-2 px-3 rounded-[12px] bg-gray-100 dark:bg-gray-800 hover:bg-purple-500/20 border border-gray-200 dark:border-gray-700 hover:border-purple-500/30 text-sm text-gray-900 dark:text-white transition-all">
+                    5K
+                </button>
+                <button onclick="setDeductAmount(10000)" class="py-2 px-3 rounded-[12px] bg-gray-100 dark:bg-gray-800 hover:bg-purple-500/20 border border-gray-200 dark:border-gray-700 hover:border-purple-500/30 text-sm text-gray-900 dark:text-white transition-all">
+                    10K
+                </button>
+                <button onclick="setDeductAmount(20000)" class="py-2 px-3 rounded-[12px] bg-gray-100 dark:bg-gray-800 hover:bg-purple-500/20 border border-gray-200 dark:border-gray-700 hover:border-purple-500/30 text-sm text-gray-900 dark:text-white transition-all">
+                    20K
+                </button>
+            </div>
+            
+            <!-- Note -->
+            <div>
+                <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                    <i data-lucide="file-text" class="w-4 h-4 inline-block mr-1"></i>
+                    Тэмдэглэл (шаардлагатай)
+                </label>
+                <textarea 
+                    id="deduct-note"
+                    placeholder="Үлдэгдэл хасах шалтгаан..."
+                    rows="2"
+                    class="w-full px-4 py-3 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all resize-none"
+                ></textarea>
+            </div>
+            
+            <!-- Buttons -->
+            <div class="flex gap-3 pt-4">
+                <button 
+                    onclick="closeDeductModal()" 
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white transition-all"
+                >
+                    Болих
+                </button>
+                <button 
+                    onclick="submitAdminDeduct()" 
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg shadow-purple-500/30 transition-all"
+                >
+                    Хасах
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="change-password-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden items-center justify-center">
+    <div class="bg-white dark:bg-gray-900 rounded-[24px] p-8 max-w-md w-full mx-4 shadow-2xl border border-gray-200 dark:border-gray-700">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-[16px] bg-gradient-to-br from-orange-500/20 to-red-500/20 flex items-center justify-center border border-orange-500/30">
+                    <i data-lucide="key" class="w-6 h-6 text-orange-600 dark:text-orange-400"></i>
+                </div>
+                <h2 class="text-xl text-gray-900 dark:text-white">Нууц үг солих</h2>
+            </div>
+            <button onclick="closeChangePasswordModal()" class="w-8 h-8 rounded-[12px] hover:bg-gray-100 dark:hover:bg-gray-800 transition-all flex items-center justify-center">
+                <i data-lucide="x" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+            </button>
+        </div>
+        
+        <!-- Form -->
+        <div class="space-y-4">
+            <!-- Current Password -->
+            <div>
+                <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                    <i data-lucide="lock" class="w-4 h-4 inline-block mr-1"></i>
+                    Одоогийн нууц үг
+                </label>
+                <div class="relative">
+                    <input 
+                        type="password" 
+                        id="admin-current-password"
+                        placeholder="••••••••"
+                        class="w-full px-4 py-3 pr-12 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50 transition-all"
+                    >
+                    <button 
+                        type="button" 
+                        onclick="togglePasswordField('admin-current-password', 'eye-current')"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-[12px] transition-all"
+                    >
+                        <i data-lucide="eye" id="eye-current" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- New Password -->
+            <div>
+                <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                    <i data-lucide="lock" class="w-4 h-4 inline-block mr-1"></i>
+                    Шинэ нууц үг
+                </label>
+                <div class="relative">
+                    <input 
+                        type="password" 
+                        id="admin-new-password"
+                        placeholder="••••••••"
+                        class="w-full px-4 py-3 pr-12 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50 transition-all"
+                    >
+                    <button 
+                        type="button" 
+                        onclick="togglePasswordField('admin-new-password', 'eye-new')"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-[12px] transition-all"
+                    >
+                        <i data-lucide="eye" id="eye-new" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Confirm New Password -->
+            <div>
+                <label class="block text-sm text-gray-700 dark:text-gray-300 mb-2">
+                    <i data-lucide="lock" class="w-4 h-4 inline-block mr-1"></i>
+                    Шинэ нууц үг давтаж
+                </label>
+                <div class="relative">
+                    <input 
+                        type="password" 
+                        id="admin-confirm-password"
+                        placeholder="••••••••"
+                        class="w-full px-4 py-3 pr-12 rounded-[16px] bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500/50 transition-all"
+                    >
+                    <button 
+                        type="button" 
+                        onclick="togglePasswordField('admin-confirm-password', 'eye-confirm')"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-[12px] transition-all"
+                    >
+                        <i data-lucide="eye" id="eye-confirm" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Buttons -->
+            <div class="flex gap-3 pt-4">
+                <button 
+                    onclick="closeChangePasswordModal()" 
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white transition-all"
+                >
+                    Болих
+                </button>
+                <button 
+                    onclick="changeAdminPassword()" 
+                    class="flex-1 py-3 px-4 rounded-[16px] bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white shadow-lg shadow-orange-500/30 transition-all"
+                >
+                    Солих
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete User Confirmation Modal -->
+<div id="delete-user-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[120] hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-900 rounded-[24px] p-8 max-w-md w-full mx-4 shadow-2xl border border-gray-200 dark:border-gray-700">
+        <!-- Modal Header -->
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-12 h-12 rounded-[16px] bg-red-500/20 flex items-center justify-center border border-red-500/30">
+                <i data-lucide="trash-2" class="w-6 h-6 text-red-600 dark:text-red-400"></i>
+            </div>
+            <div>
+                <h2 class="text-xl text-gray-900 dark:text-white">Хэрэглэгч устгах</h2>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Анхааруулга</p>
+            </div>
+        </div>
+        
+        <!-- Warning Message -->
+        <div class="mb-6 p-4 rounded-[16px] bg-red-500/10 border border-red-500/30">
+            <p class="text-sm text-gray-900 dark:text-white mb-2">
+                Та <strong id="delete-user-name" class="text-red-600 dark:text-red-400"></strong> хэрэглэгчийг устгахдаа итгэлтэй байна уу?
+            </p>
+            <p class="text-xs text-gray-600 dark:text-gray-400">
+                ⚠️ Энэ үйлдлийг буцаах боломжгүй. Хэрэглэгчийн бүх мэдээлэл (дуудлагын түүх, SMS түүх, гүйлгээний түүх) бүрмөсөн устгагдана.
+            </p>
+        </div>
+        
+        <!-- Buttons -->
+        <div class="flex gap-3">
+            <button 
+                onclick="closeDeleteUserModal()" 
+                class="flex-1 py-3 px-4 rounded-[16px] bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all"
+            >
+                Болих
+            </button>
+            <button 
+                onclick="confirmDeleteUser()" 
+                class="flex-1 py-3 px-4 rounded-[16px] bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-lg shadow-red-500/30 transition-all"
+            >
+                Устгах
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Delete User Modal Functions
+let deleteUserPhone = null;
+
+function deleteUser(phone, name) {
+    deleteUserPhone = phone;
+    document.getElementById('delete-user-name').textContent = name;
+    
+    const modal = document.getElementById('delete-user-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    
+    // Reinitialize icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+}
+
+function closeDeleteUserModal() {
+    const modal = document.getElementById('delete-user-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    deleteUserPhone = null;
+}
+
+async function confirmDeleteUser() {
+    if (!deleteUserPhone) return;
+    
+    try {
+        const response = await fetch(`/admin/delete-user/${deleteUserPhone}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Success notification
+            showNotification('Амжилттай устгалаа', 'success');
+            
+            // Close modal
+            closeDeleteUserModal();
+            
+            // Reload page after short delay
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showNotification(data.message || 'Алдаа гарлаа', 'error');
+        }
+    } catch (error) {
+        console.error('Delete error:', error);
+        showNotification('Хэрэгл��гч устгахад алдаа гарлаа', 'error');
+    }
+}
+
+// Notification helper
+function showNotification(message, type = 'info') {
+    const colors = {
+        success: 'from-green-500 to-emerald-500',
+        error: 'from-red-500 to-red-600',
+        info: 'from-blue-500 to-cyan-500'
+    };
+    
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 z-[150] px-6 py-4 rounded-[16px] bg-gradient-to-r ${colors[type]} text-white shadow-2xl transform transition-all duration-300 translate-x-full`;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    // Animate in
+    setTimeout(() => {
+        notification.classList.remove('translate-x-full');
+    }, 100);
+    
+    // Auto remove
+    setTimeout(() => {
+        notification.classList.add('translate-x-full');
+        setTimeout(() => {
+            notification.remove();
+        }, 300);
+    }, 3000);
+}
+
+// Modal functions
+function openChangePasswordModal() {
+    const modal = document.getElementById('change-password-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    
+    // Clear inputs
+    document.getElementById('admin-current-password').value = '';
+    document.getElementById('admin-new-password').value = '';
+    document.getElementById('admin-confirm-password').value = '';
+    
+    // Reinitialize icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+}
+
+function closeChangePasswordModal() {
+    const modal = document.getElementById('change-password-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+// Toggle password visibility
+function togglePasswordField(fieldId, iconId) {
+    const field = document.getElementById(fieldId);
+    const icon = document.getElementById(iconId);
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+    } else {
+        field.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+    }
+    
+    // Reinitialize icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+}
+
+// Change admin password
+async function changeAdminPassword() {
+    const currentPassword = document.getElementById('admin-current-password').value;
+    const newPassword = document.getElementById('admin-new-password').value;
+    const confirmPassword = document.getElementById('admin-confirm-password').value;
+    
+    // Validation
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        alert('❌ Бүх талбаруудыг бөглөнө үү!');
+        return;
+    }
+    
+    if (newPassword.length < 6) {
+        alert('❌ Шинэ нууц үг хамгийн багадаа 6 тэмдэгт байх ёстой!');
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        alert('❌ Шинэ нууц үг таарахгүй байна!');
+        return;
+    }
+    
+    if (currentPassword === newPassword) {
+        alert('❌ Шинэ нууц үг одоогийн нууц үгтэй ижил байна!');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/admin-change-password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                current_password: currentPassword,
+                new_password: newPassword
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('✅ ' + data.message);
+            closeChangePasswordModal();
+        } else {
+            alert('❌ Алдаа: ' + (data.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('❌ Сервертэй холбогдож чадсангүй.');
+    }
+}
+
+// Auto-refresh every 30 seconds
+setTimeout(function() {
+    location.reload()
+}, 30000);
+
+// ============================================
+// User Details Modal Functions
+// ============================================
+
+let currentUserPhone = null;
+let currentUserData = null;
+
+async function viewUserDetails(phone) {
+    currentUserPhone = phone;
+    const modal = document.getElementById('user-details-modal');
+    const loading = document.getElementById('user-details-loading');
+    const content = document.getElementById('user-details-content');
+    
+    // Show modal with loading state
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    loading.classList.remove('hidden');
+    content.classList.add('hidden');
+    
+    // Reinitialize icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+    
+    try {
+        // Fetch user details
+        const response = await fetch(`/api/admin-user-details/${phone}`);
+        const data = await response.json();
+        
+        if (data.error) {
+            alert('❌ Алдаа: ' + data.error);
+            closeUserDetailsModal();
+            return;
+        }
+        
+        currentUserData = data;
+        
+        // Populate basic info
+        document.getElementById('user-modal-phone').textContent = data.user.phone;
+        document.getElementById('detail-name').textContent = data.user.name || 'N/A';
+        document.getElementById('detail-phone').textContent = data.user.phone;
+        document.getElementById('detail-email').textContent = data.user.email || 'N/A';
+        document.getElementById('detail-account-id').textContent = data.user.account_id || 'N/A';
+        document.getElementById('detail-balance').textContent = formatNumber(data.user.balance) + '₮';
+        document.getElementById('detail-credit').textContent = data.user.type === 'POSTPAID' ? formatNumber(data.user.credit_limit) + '₮' : 'N/A';
+        document.getElementById('detail-created').textContent = data.user.created_at || 'N/A';
+        document.getElementById('detail-voice-price').textContent = data.user.voice_price + '₮/мин';
+        document.getElementById('detail-sms-price').textContent = data.user.sms_price + '₮/SMS';
+        
+        // Account type badge
+        const typeBadge = document.getElementById('detail-type');
+        typeBadge.textContent = data.user.type;
+        if (data.user.type === 'PREPAID') {
+            typeBadge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-[12px] text-sm border bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
+        } else {
+            typeBadge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-[12px] text-sm border bg-green-500/20 text-green-600 dark:text-green-400 border-green-500/30';
+        }
+        
+        // Usage stats
+        document.getElementById('detail-calls-count').textContent = data.stats.calls_count;
+        document.getElementById('detail-calls-cost').textContent = formatNumber(data.stats.calls_cost) + '₮';
+        document.getElementById('detail-sms-count').textContent = data.stats.sms_count;
+        document.getElementById('detail-sms-cost').textContent = formatNumber(data.stats.sms_cost) + '₮';
+        document.getElementById('detail-topups-count').textContent = data.stats.topups_count;
+        document.getElementById('detail-topups-sum').textContent = formatNumber(data.stats.topups_sum) + '₮';
+        
+        // Populate calls table
+        const callsTbody = document.getElementById('calls-tbody');
+        callsTbody.innerHTML = '';
+        if (data.calls && data.calls.length > 0) {
+            data.calls.forEach(call => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-100 dark:border-gray-800';
+                row.innerHTML = `
+                    <td class="py-2 px-3">${call.date}</td>
+                    <td class="py-2 px-3">${call.number}</td>
+                    <td class="py-2 px-3">${formatDuration(call.duration)}</td>
+                    <td class="py-2 px-3">${formatNumber(call.cost)}₮</td>
+                `;
+                callsTbody.appendChild(row);
+            });
+        } else {
+            callsTbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-gray-500">Дуудл��га байхгүй</td></tr>';
+        }
+        
+        // Populate SMS table
+        const smsTbody = document.getElementById('sms-tbody');
+        smsTbody.innerHTML = '';
+        if (data.sms && data.sms.length > 0) {
+            data.sms.forEach(sms => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-100 dark:border-gray-800';
+                row.innerHTML = `
+                    <td class="py-2 px-3">${sms.date}</td>
+                    <td class="py-2 px-3">${sms.number}</td>
+                    <td class="py-2 px-3">${formatNumber(sms.cost)}₮</td>
+                `;
+                smsTbody.appendChild(row);
+            });
+        } else {
+            smsTbody.innerHTML = '<tr><td colspan="3" class="py-4 px-3 text-center text-gray-500">SMS байхгүй</td></tr>';
+        }
+        
+        // Populate topups table
+        const topupsTbody = document.getElementById('topups-tbody');
+        topupsTbody.innerHTML = '';
+        if (data.topups && data.topups.length > 0) {
+            data.topups.forEach(topup => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-100 dark:border-gray-800';
+                row.innerHTML = `
+                    <td class="py-2 px-3">${topup.date}</td>
+                    <td class="py-2 px-3">${formatNumber(topup.amount)}₮</td>
+                    <td class="py-2 px-3">${topup.source || 'Manual'}</td>
+                `;
+                topupsTbody.appendChild(row);
+            });
+        } else {
+            topupsTbody.innerHTML = '<tr><td colspan="3" class="py-4 px-3 text-center text-gray-500">Цэнэглэлт байхгүй</td></tr>';
+        }
+        
+        // Show content
+        loading.classList.add('hidden');
+        content.classList.remove('hidden');
+        
+        // Reinitialize icons
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('❌ Сервертэй холбогдож чадсангүй.');
+        closeUserDetailsModal();
+    }
+}
+
+function closeUserDetailsModal() {
+    const modal = document.getElementById('user-details-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    currentUserPhone = null;
+    currentUserData = null;
+}
+
+function switchTab(tab) {
+    // Hide all tabs
+    document.getElementById('content-calls').classList.add('hidden');
+    document.getElementById('content-sms').classList.add('hidden');
+    document.getElementById('content-topups').classList.add('hidden');
+    
+    // Reset all tab buttons
+    document.getElementById('tab-calls').className = 'px-4 py-2 text-sm border-b-2 border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all';
+    document.getElementById('tab-sms').className = 'px-4 py-2 text-sm border-b-2 border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all';
+    document.getElementById('tab-topups').className = 'px-4 py-2 text-sm border-b-2 border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all';
+    
+    // Show selected tab
+    document.getElementById('content-' + tab).classList.remove('hidden');
+    document.getElementById('tab-' + tab).className = 'px-4 py-2 text-sm border-b-2 border-blue-500 text-blue-600 dark:text-blue-400 transition-all';
+}
+
+// ============================================
+// Edit User Modal Functions
+// ============================================
+
+function openEditUserModal() {
+    if (!currentUserData) {
+        alert('❌ Хэрэглэгчийн мэдээлэл олдсонгүй.');
+        return;
+    }
+    
+    const modal = document.getElementById('edit-user-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    
+    // Populate form with current data
+    document.getElementById('edit-modal-phone').textContent = currentUserData.user.phone;
+    document.getElementById('edit-name').value = currentUserData.user.name || '';
+    document.getElementById('edit-email').value = currentUserData.user.email || '';
+    document.getElementById('edit-type').value = currentUserData.user.type;
+    document.getElementById('edit-credit-limit').value = currentUserData.user.credit_limit || 0;
+    document.getElementById('edit-voice-price').value = currentUserData.user.voice_price;
+    document.getElementById('edit-sms-price').value = currentUserData.user.sms_price;
+    
+    // Reinitialize icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+}
+
+function closeEditUserModal() {
+    const modal = document.getElementById('edit-user-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+async function saveUserChanges() {
+    const name = document.getElementById('edit-name').value;
+    const email = document.getElementById('edit-email').value;
+    const type = document.getElementById('edit-type').value;
+    const creditLimit = parseInt(document.getElementById('edit-credit-limit').value) || 0;
+    const voicePrice = parseInt(document.getElementById('edit-voice-price').value);
+    const smsPrice = parseInt(document.getElementById('edit-sms-price').value);
+    
+    // Validation
+    if (!name) {
+        alert('❌ Нэрээ оруулна уу!');
+        return;
+    }
+    
+    if (!voicePrice || voicePrice < 0) {
+        alert('❌ Дуудлагын үнэ буруу байна!');
+        return;
+    }
+    
+    if (!smsPrice || smsPrice < 0) {
+        alert('❌ SMS үнэ буруу байна!');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/admin-update-user/${currentUserPhone}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                name: name,
+                email: email,
+                type: type,
+                credit_limit: creditLimit,
+                voice_price: voicePrice,
+                sms_price: smsPrice
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('✅ ' + data.message);
+            closeEditUserModal();
+            // Reload user details
+            await viewUserDetails(currentUserPhone);
+            // Reload page to refresh table
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            alert('❌ Алдаа: ' + (data.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('❌ Сервертэй холбогдож чадсангүй.');
+    }
+}
+
+// ============================================
+// Admin Topup Modal Functions
+// ============================================
+
+function openTopupModal() {
+    if (!currentUserData) {
+        alert('❌ Хэрэглэгчийн мэдээлэл олдсонгүй.');
+        return;
+    }
+    
+    const modal = document.getElementById('admin-topup-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    
+    // Set current balance and phone
+    document.getElementById('topup-modal-phone').textContent = currentUserData.user.phone;
+    document.getElementById('topup-current-balance').textContent = formatNumber(currentUserData.user.balance) + '₮';
+    
+    // Clear inputs
+    document.getElementById('topup-amount').value = '';
+    document.getElementById('topup-note').value = 'Admin топап';
+    
+    // Reinitialize icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+}
+
+function closeTopupModal() {
+    const modal = document.getElementById('admin-topup-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+function setTopupAmount(amount) {
+    document.getElementById('topup-amount').value = amount;
+}
+
+async function submitAdminTopup() {
+    const amount = parseInt(document.getElementById('topup-amount').value);
+    const note = document.getElementById('topup-note').value || 'Admin топап';
+    
+    // Validation
+    if (!amount || amount < 100) {
+        alert('❌ Дүн хамгийн багадаа 100₮ байх ёстой!');
+        return;
+    }
+    
+    if (amount > 1000000) {
+        alert('❌ Дүн хэт их байна! (Максимум 1,000,000₮)');
+        return;
+    }
+    
+    if (!confirm(`${formatNumber(amount)}₮ цэнэглэх үү?`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/admin-topup/${currentUserPhone}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                amount: amount,
+                note: note
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('✅ ' + data.message);
+            closeTopupModal();
+            // Reload user details
+            await viewUserDetails(currentUserPhone);
+            // Reload page to refresh table
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            alert('❌ Алдаа: ' + (data.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('❌ Сервертэй холбогдож чадсангүй.');
+    }
+}
+
+// ============================================
+// Admin Deduct Modal Functions
+// ============================================
+
+function openDeductModal() {
+    if (!currentUserData) {
+        alert('❌ Хэрэглэгчийн мэдээлэл олдсонгүй.');
+        return;
+    }
+    
+    const modal = document.getElementById('admin-deduct-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    
+    // Set current balance and phone
+    document.getElementById('deduct-modal-phone').textContent = currentUserData.user.phone;
+    document.getElementById('deduct-current-balance').textContent = formatNumber(currentUserData.user.balance) + '₮';
+    
+    // Clear inputs
+    document.getElementById('deduct-amount').value = '';
+    document.getElementById('deduct-note').value = '';
+    
+    // Reinitialize icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+}
+
+function closeDeductModal() {
+    const modal = document.getElementById('admin-deduct-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+function setDeductAmount(amount) {
+    document.getElementById('deduct-amount').value = amount;
+}
+
+async function submitAdminDeduct() {
+    const amount = parseInt(document.getElementById('deduct-amount').value);
+    const note = document.getElementById('deduct-note').value.trim();
+    
+    // Validation
+    if (!amount || amount < 100) {
+        alert('❌ Дүн хамгийн багадаа 100₮ байх ёстой!');
+        return;
+    }
+    
+    if (amount > 1000000) {
+        alert('❌ Дүн хэт их байна! (Максимум 1,000,000₮)');
+        return;
+    }
+    
+    if (!note || note.length < 5) {
+        alert('❌ Тэмдэглэл заавал оруулна уу! (Хамгийн багадаа 5 тэмдэгт)');
+        return;
+    }
+    
+    // Check if user has enough balance
+    if (amount > currentUserData.user.balance) {
+        alert(`❌ Хэрэглэгчийн үлдэгдэл хүрэлцэхгүй байна!\nОдоогийн үлдэгдэл: ${formatNumber(currentUserData.user.balance)}₮`);
+        return;
+    }
+    
+    if (!confirm(`⚠️ АНХААРУУЛГА!\n\n${formatNumber(amount)}₮ хасах уу?\nТэмдэглэл: ${note}\n\nЭнэ үйлдэл буцаах боломжгүй!`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/admin-deduct/${currentUserPhone}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                amount: amount,
+                note: note
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('✅ ' + data.message);
+            closeDeductModal();
+            // Reload user details
+            await viewUserDetails(currentUserPhone);
+            // Reload page to refresh table
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            alert('❌ Алдаа: ' + (data.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('❌ Сервертэй холбогдож чадсангүй.');
+    }
+}
+
+function formatNumber(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function formatDuration(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+// ============================================
+// Filter & Sort Functions
+// ============================================
+
+function filterUsers() {
+    const searchTerm = document.getElementById('user-search').value.toLowerCase();
+    const typeFilter = document.getElementById('type-filter').value;
+    
+    const rows = document.querySelectorAll('.user-row');
+    const table = document.querySelector('#users-table');
+    const noResults = document.getElementById('no-results');
+    let visibleCount = 0;
+    let prepaidCount = 0;
+    let postpaidCount = 0;
+    let totalBalance = 0;
+    
+    rows.forEach(row => {
+        const name = row.dataset.userName.toLowerCase();
+        const phone = row.dataset.userPhone.toLowerCase();
+        const email = row.dataset.userEmail.toLowerCase();
+        const type = row.dataset.userType;
+        const balance = parseInt(row.dataset.userBalance);
+        
+        // Search filter
+        const matchesSearch = !searchTerm || 
+            name.includes(searchTerm) || 
+            phone.includes(searchTerm) || 
+            email.includes(searchTerm);
+        
+        // Type filter
+        const matchesType = typeFilter === 'all' || type === typeFilter;
+        
+        // Show/hide row
+        if (matchesSearch && matchesType) {
+            row.style.display = '';
+            visibleCount++;
+            
+            // Update statistics
+            if (type === 'PREPAID') {
+                prepaidCount++;
+            } else {
+                postpaidCount++;
+            }
+            totalBalance += balance;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    // Update count
+    document.getElementById('filtered-count').textContent = visibleCount;
+    
+    // Show/hide no results message
+    if (visibleCount === 0) {
+        table.style.display = 'none';
+        noResults.classList.remove('hidden');
+    } else {
+        table.style.display = '';
+        noResults.classList.add('hidden');
+    }
+    
+    // Reinitialize icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+}
+
+function sortUsers() {
+    const sortBy = document.getElementById('sort-by').value;
+    const tbody = document.getElementById('users-tbody');
+    const rows = Array.from(tbody.querySelectorAll('.user-row'));
+    
+    rows.sort((a, b) => {
+        switch (sortBy) {
+            case 'date-desc':
+                return new Date(b.dataset.userDate) - new Date(a.dataset.userDate);
+            
+            case 'date-asc':
+                return new Date(a.dataset.userDate) - new Date(b.dataset.userDate);
+            
+            case 'balance-desc':
+                return parseInt(b.dataset.userBalance) - parseInt(a.dataset.userBalance);
+            
+            case 'balance-asc':
+                return parseInt(a.dataset.userBalance) - parseInt(b.dataset.userBalance);
+            
+            case 'name-asc':
+                return a.dataset.userName.localeCompare(b.dataset.userName, 'mn');
+            
+            case 'name-desc':
+                return b.dataset.userName.localeCompare(a.dataset.userName, 'mn');
+            
+            default:
+                return 0;
+        }
+    });
+    
+    // Re-append sorted rows
+    rows.forEach(row => tbody.appendChild(row));
+    
+    // Reinitialize icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+}
+
+function clearFilters() {
+    // Clear search
+    document.getElementById('user-search').value = '';
+    
+    // Reset type filter
+    document.getElementById('type-filter').value = 'all';
+    
+    // Reset sort
+    document.getElementById('sort-by').value = 'date-desc';
+    
+    // Apply filters
+    filterUsers();
+    sortUsers();
+}
+
+// ============================================
+// Export to CSV Function
+// ============================================
+
+function exportToCSV() {
+    // Get all visible rows
+    const rows = document.querySelectorAll('.user-row');
+    const visibleRows = Array.from(rows).filter(row => row.style.display !== 'none');
+    
+    if (visibleRows.length === 0) {
+        alert('❌ Экспорт хийх мэдээлэл байхгүй байна!');
+        return;
+    }
+    
+    // CSV header
+    let csv = 'ID,Нэр,Утас,Email,Төрөл,Үлдэгдэл,Огноо\n';
+    
+    // Add data rows
+    visibleRows.forEach(row => {
+        const id = row.dataset.userId;
+        const name = row.dataset.userName;
+        const phone = row.dataset.userPhone;
+        const email = row.dataset.userEmail;
+        const type = row.dataset.userType;
+        const balance = row.dataset.userBalance;
+        const date = row.dataset.userDate;
+        
+        csv += `${id},"${name}",${phone},"${email}",${type},${balance},"${date}"\n`;
+    });
+    
+    // Create download link
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    // Generate filename with current date
+    const now = new Date();
+    const filename = `users_export_${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2,'0')}-${now.getDate().toString().padStart(2,'0')}.csv`;
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    alert(`✅ ${visibleRows.length} хэрэглэгчийн мэдээлэл амжилттай татагдлаа!`);
+}
+
+// ============================================
+// Keyboard Shortcuts
+// ============================================
+
+document.addEventListener('keydown', function(e) {
+    // Ctrl+K or Cmd+K - Focus search
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        const searchInput = document.getElementById('user-search');
+        searchInput.focus();
+        searchInput.select();
+    }
+    
+    // Escape - Clear search when focused
+    if (e.key === 'Escape') {
+        const searchInput = document.getElementById('user-search');
+        if (document.activeElement === searchInput) {
+            searchInput.blur();
+            clearFilters();
+        }
+    }
+});
+
+// Show keyboard shortcut hint
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('user-search');
+    if (searchInput) {
+        searchInput.setAttribute('title', 'Ctrl+K эсвэл Cmd+K хайх');
+    }
+});
+</script>
+{% endblock %}
